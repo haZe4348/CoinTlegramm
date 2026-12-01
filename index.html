@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#090d1c">
+<title>NEON HASH — Crypto Clicker</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#080c19;--panel:#111a30;--panel2:#172441;--line:#293b63;--cyan:#55e6ff;--violet:#9a6bff;--green:#65f2bd;--muted:#9aaaca}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% -10%,#26356d 0,#111a36 30%,#080c19 70%);color:#f4f7ff;font-family:Inter,system-ui,Arial,sans-serif;min-height:100vh;padding:18px 15px 30px}
+.wrap{max-width:560px;margin:auto}
+.top{display:flex;justify-content:space-between;align-items:center;margin:4px 2px 18px}
+.brand{font-weight:900;letter-spacing:2px;font-size:18px}
+.brand span{color:var(--cyan);text-shadow:0 0 18px #55e6ff88}
+.pill{font-size:11px;color:var(--green);border:1px solid #65f2bd55;background:#65f2bd12;border-radius:30px;padding:7px 10px}
+.hero{position:relative;overflow:hidden;text-align:center;padding:22px 16px 20px;border:1px solid #5a7cff55;border-radius:25px;background:linear-gradient(145deg,#202e58dd,#121a33ee 65%);box-shadow:0 18px 50px #0008,inset 0 1px #ffffff18}
+.hero:before,.hero:after{content:"";position:absolute;border-radius:50%;filter:blur(2px);pointer-events:none}
+.hero:before{width:170px;height:170px;left:-80px;top:-90px;background:#45dfff25}
+.hero:after{width:180px;height:180px;right:-100px;bottom:-100px;background:#a36bff35}
+.eyebrow{font-size:11px;letter-spacing:2px;color:#a9b9e0}
+.balance{font-size:clamp(38px,12vw,58px);font-weight:900;letter-spacing:-2px;margin:5px 0;color:white;text-shadow:0 0 24px #55e6ff55}
+.balance small{font-size:15px;color:var(--cyan);letter-spacing:1px}
+.substats{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin-top:12px}
+.stat{background:#ffffff0b;border:1px solid #ffffff14;border-radius:12px;padding:9px 13px;font-size:12px;color:#b8c8e9}
+.stat b{color:white}
+.coin-wrap{position:relative;width:190px;height:190px;margin:8px auto 2px;display:grid;place-items:center}
+.ring{position:absolute;inset:7px;border:1px solid #55e6ff66;border-radius:50%;box-shadow:0 0 35px #55e6ff25,inset 0 0 25px #55e6ff12;animation:spin 14s linear infinite}
+.ring:before,.ring:after{content:"";position:absolute;width:8px;height:8px;border-radius:50%;background:var(--cyan);box-shadow:0 0 15px var(--cyan)}
+.ring:before{top:17px;left:25px}.ring:after{right:20px;bottom:28px;background:var(--violet);box-shadow:0 0 15px var(--violet)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.coin{width:130px;height:130px;border-radius:50%;border:2px solid #fff9;background:radial-gradient(circle at 35% 25%,#fff8,#ffffff00 28%),linear-gradient(145deg,#b9ffff,#39b9e7 40%,#7b54ef 78%,#e5aaff);box-shadow:0 0 28px #55e6ff77,0 12px 30px #0008,inset 0 -8px 18px #2733;display:grid;place-items:center;font-size:64px;cursor:pointer;user-select:none;transition:transform .08s;position:relative}
+.coin:active{transform:scale(.92)}
+.tap-hint{font-size:12px;color:#9db1d8}
+.progress{height:7px;border-radius:10px;background:#ffffff15;overflow:hidden;margin-top:13px}
+.progress>div{height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--violet));box-shadow:0 0 14px #55e6ff;transition:width .2s}
+.nav{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:15px 0}
+.nav button{background:#121d35;border:1px solid #283b61;color:#9db2d9;border-radius:13px;padding:10px 2px;font-size:10px;font-weight:700}
+.nav button.active{background:linear-gradient(135deg,#286a9c,#6647a8);border-color:#67dfff;color:white;box-shadow:0 5px 18px #347ce644}
+.page{display:none}.page.active{display:block}
+.panel{background:linear-gradient(145deg,#172440,#101a30);border:1px solid var(--line);border-radius:19px;padding:16px;margin:11px 0;box-shadow:0 10px 25px #0003}
+.panel h2{font-size:17px;margin:0 0 12px}
+.muted{color:var(--muted);font-size:12px;line-height:1.5}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid #ffffff12}
+.row:last-child{border:0}
+.item-left{display:flex;align-items:center;gap:10px;min-width:0}
+.iconbox{width:42px;height:42px;flex:none;display:grid;place-items:center;border-radius:13px;background:linear-gradient(145deg,#2a4771,#392d68);font-size:21px}
+.item-title{font-weight:750;font-size:13px}.item-desc{font-size:11px;color:var(--muted);margin-top:4px}
+.btn{border:0;border-radius:11px;padding:10px 13px;color:#071323;background:linear-gradient(100deg,var(--cyan),#8c9bff);font-weight:850;font-size:12px;white-space:nowrap}
+.btn:disabled{opacity:.35;filter:grayscale(1)}
+.secondary{background:#253657;color:#dbe7ff;border:1px solid #3b5480}
+.badge{font-size:10px;color:var(--green);background:#65f2bd14;border:1px solid #65f2bd33;border-radius:20px;padding:5px 8px}
+.big-number{font-size:26px;font-weight:900;color:var(--cyan)}
+.refbox{padding:12px;background:#080f20;border:1px dashed #526b9a;border-radius:12px;word-break:break-all;font-size:12px;color:#cdeaff}
+input{width:100%;background:#0a1327;color:white;border:1px solid #30466e;border-radius:10px;padding:12px;margin:6px 0;outline:none}
+.notice{font-size:11px;color:#8ea2c8;line-height:1.5;margin-top:12px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#e9faff;color:#101a2b;padding:11px 16px;border-radius:30px;font-weight:800;font-size:12px;transition:.2s;z-index:10}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.foot{text-align:center;color:#7184a8;font-size:10px;padding:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="top"><div class="brand">✦ NEON <span>HASH</span></div><div class="pill">● LIVE GAME</div></div>
+ <section class="hero">
+  <div class="eyebrow">YOUR CRYPTO BALANCE</div>
+  <div class="balance" id="balance">0 <small>NH</small></div>
+  <div class="coin-wrap"><div class="ring"></div><button class="coin" id="coin" aria-label="Mine coins">₿</button></div>
+  <div class="tap-hint">Нажимай на монету, чтобы майнить</div>
+  <div class="substats">
+   <div class="stat">⚡ За клик: <b id="power">1</b></div>
+   <div class="stat">👆 Кликов: <b id="clicks">0</b></div>
+   <div class="stat">🏅 Уровень: <b id="level">1</b></div>
+  </div>
+  <div class="progress"><div id="levelbar"></div></div>
+ </section>
+
+ <nav class="nav">
+  <button class="active" data-page="home">⌂<br>ГЛАВНАЯ</button>
+  <button data-page="shop">✧<br>МАГАЗИН</button>
+  <button data-page="tasks">✓<br>ЗАДАНИЯ</button>
+  <button data-page="rating">♛<br>ТОП</button>
+  <button data-page="profile">◎<br>ПРОФИЛЬ</button>
+ </nav>
+
+ <main>
+  <section class="page active" id="home">
+   <div class="panel">
+    <h2>🚀 Твой майнинг-центр</h2>
+    <div class="row"><div><div class="item-title">Мощность майнинга</div><div class="item-desc">Монет за одно нажатие</div></div><div class="big-number" id="homePower">1</div></div>
+    <div class="row"><div><div class="item-title">Всего добыто</div><div class="item-desc">За всё время</div></div><div class="big-number" id="totalClicks">0</div></div>
+   </div>
+   <div class="panel"><h2>💡 Как играть</h2><div class="muted">Майни монеты, покупай оборудование, выполняй ежедневные задания и приглашай друзей. Чем выше мощность, тем быстрее растёт твой баланс.</div></div>
+  </section>
+
+  <section class="page" id="shop">
+   <div class="panel"><h2>⚡ Лаборатория улучшений</h2><div class="muted">Покупай оборудование, чтобы увеличить награду за каждый клик.</div><div id="shopItems"></div></div>
+  </section>
+
+  <section class="page" id="tasks">
+   <div class="panel"><h2>🎯 Ежедневные миссии</h2><div class="muted">Выполняй миссии и забирай награды. Прогресс считается сервером.</div><div id="taskItems"></div></div>
+  </section>
+
+  <section class="page" id="rating">
+   <div class="panel"><h2>🏆 Лидеры NEON HASH</h2><div class="muted">Топ игроков по балансу.</div><div id="leaderboard"><div class="muted">Загружаем рейтинг…</div></div></div>
+  </section>
+
+  <section class="page" id="profile">
+   <div class="panel">
+    <h2>👤 Твой профиль</h2>
+    <div class="row"><div class="item-title">Игрок</div><b id="playerName">—</b></div>
+    <div class="row"><div class="item-title">Приглашено друзей</div><b id="refCount">0</b></div>
+    <div class="row"><div class="item-title">Твой уровень</div><b id="profileLevel">1</b></div>
+   </div>
+   <div class="panel">
+    <h2>🤝 Реферальная программа</h2>
+    <div class="muted">Друг получает 100 NH, а ты — 250 NH после его первого запуска по твоей ссылке.</div>
+    <div class="refbox" id="refLink">Ссылка появится после запуска через Telegram</div>
+    <button class="btn" style="width:100%;margin-top:10px" id="shareBtn">ПРИГЛАСИТЬ ДРУГА ↗</button>
+   </div>
+   <div class="panel" id="adminPanel" style="display:none">
+    <h2>🛡 Админ-панель</h2>
+    <div class="muted">Доступна только Telegram ID, указанным в ADMIN_IDS на сервере.</div>
+    <div id="adminStats" class="muted">Загрузка статистики…</div>
+    <input id="targetId" inputmode="numeric" placeholder="Telegram ID игрока">
+    <input id="bonusAmount" inputmode="numeric" type="number" min="1" max="100000" placeholder="Сумма бонуса">
+    <button class="btn" style="width:100%" id="bonusBtn">НАЧИСЛИТЬ БОНУС</button>
+   </div>
+   <div class="notice">Игровые монеты — внутриигровые очки, не криптовалюта и не деньги. Не отправляй никому токен бота.</div>
+  </section>
+ </main>
+ <div class="foot">NEON HASH · MINI APP · PLAY FAIR</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const tg = window.Telegram?.WebApp;
+tg?.ready(); tg?.expand();
+const initData = tg?.initData || "";
+let state = null;
+let busy = false;
+const $ = id => document.getElementById(id);
+
+async function api(path, method="GET", body=null){
+ const headers={"Content-Type":"application/json","X-Telegram-Init-Data":initData};
+ const res=await fetch(path,{method,headers,body:body?JSON.stringify(body):null});
+ const data=await res.json().catch(()=>({error:"Ошибка сервера"}));
+ if(!res.ok) throw new Error(data.error||"Ошибка запроса");
+ return data;
+}
+function toast(msg){$("toast").textContent=msg;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),1900)}
+function fmt(n){return Number(n||0).toLocaleString("ru-RU")}
+function render(){
+ if(!state)return;
+ $("balance").innerHTML=fmt(state.balance)+' <small>NH</small>';
+ $("power").textContent=fmt(state.power);
+ $("clicks").textContent=fmt(state.total_clicks);
+ $("level").textContent=state.level;
+ $("homePower").textContent=fmt(state.power);
+ $("totalClicks").textContent=fmt(state.total_clicks);
+ $("profileLevel").textContent=state.level;
+ $("playerName").textContent=state.username?"@"+state.username:state.name;
+ $("refCount").textContent=state.referrals;
+ $("levelbar").style.width=((state.total_clicks%100))+"%";
+ renderShop();renderTasks();
+}
+function renderShop(){
+ const box=$("shopItems");box.innerHTML="";
+ state.upgrades.forEach(u=>{
+  const row=document.createElement("div");row.className="row";
+  const left=document.createElement("div");left.className="item-left";
+  const icon=document.createElement("div");icon.className="iconbox";icon.textContent=u.emoji;
+  const text=document.createElement("div");
+  const title=document.createElement("div");title.className="item-title";title.textContent=u.name;
+  const desc=document.createElement("div");desc.className="item-desc";desc.textContent=u.description;
+  text.append(title,desc);left.append(icon,text);
+  const btn=document.createElement("button");btn.className="btn";btn.textContent=fmt(u.price)+" NH";
+  btn.disabled=state.balance<u.price;
+  btn.onclick=async()=>{try{state=await api("/api/upgrade","POST",{id:u.id});render();toast("Улучшение куплено!")}catch(e){toast(e.message)}};
+  row.append(left,btn);box.append(row);
+ });
+}
+function renderTasks(){
+ const box=$("taskItems");box.innerHTML="";
+ state.tasks.forEach(t=>{
+  const done=state.claimed_tasks.includes(t.id);
+  const progress=Math.min(100,Math.floor(state.daily_clicks/t.goal*100));
+  const row=document.createElement("div");row.className="row";
+  const left=document.createElement("div");left.className="item-left";
+  const icon=document.createElement("div");icon.className="iconbox";icon.textContent="🎯";
+  const text=document.createElement("div");
+  const title=document.createElement("div");title.className="item-title";title.textContent=t.name;
+  const desc=document.createElement("div");desc.className="item-desc";desc.textContent=t.description+" · "+progress+"% · +"+fmt(t.reward)+" NH";
+  text.append(title,desc);left.append(icon,text);
+  const btn=document.createElement("button");btn.className="btn";btn.textContent=done?"ГОТОВО":"ЗАБРАТЬ";
+  btn.disabled=done||state.daily_clicks<t.goal;
+  btn.onclick=async()=>{try{state=await api("/api/task/claim","POST",{id:t.id});render();toast("Награда получена!")}catch(e){toast(e.message)}};
+  row.append(left,btn);box.append(row);
+ });
+}
+async function loadLeaderboard(){
+ try{
+  const rows=await api("/api/leaderboard");
+  const box=$("leaderboard");box.innerHTML="";
+  rows.forEach((p,i)=>{
+   const row=document.createElement("div");row.className="row";
+   const left=document.createElement("div");left.className="item-left";
+   const icon=document.createElement("div");icon.className="iconbox";icon.textContent=["🥇","🥈","🥉"][i]||("№"+(i+1));
+   const name=document.createElement("div");name.className="item-title";name.textContent=p.username?"@"+p.username:p.first_name;
+   left.append(icon,name);
+   const score=document.createElement("b");score.textContent=fmt(p.balance)+" NH";
+   row.append(left,score);box.append(row);
+  });
+ }catch(e){$("leaderboard").textContent=e.message}
+}
+async function loadAdmin(){
+ try{
+  const s=await api("/api/admin/stats");
+  $("adminPanel").style.display="block";
+  $("adminStats").textContent=`Игроков: ${s.users} · Всего монет: ${fmt(s.total_balance)} · Рефералов: ${s.referrals}`;
+ }catch(e){$("adminPanel").style.display="none"}
+}
+$("coin").addEventListener("click",async()=>{
+ if(busy)return;busy=true;
+ try{state=await api("/api/click","POST",{});render()}
+ catch(e){toast(e.message)}
+ finally{setTimeout(()=>busy=false,120)}
+});
+document.querySelectorAll(".nav button").forEach(btn=>btn.addEventListener("click",()=>{
+ document.querySelectorAll(".nav button").forEach(x=>x.classList.remove("active"));
+ document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
+ btn.classList.add("active");$(btn.dataset.page).classList.add("active");
+ if(btn.dataset.page==="rating")loadLeaderboard();
+}));
+$("shareBtn").onclick=()=>{
+ const link=$("refLink").textContent;
+ if(!link.startsWith("https://"))return toast("Открой игру через Telegram");
+ if(tg?.openTelegramLink)tg.openTelegramLink("https://t.me/share/url?url="+encodeURIComponent(link)+"&text="+encodeURIComponent("Залетай в NEON HASH!"));
+ else if(navigator.clipboard)navigator.clipboard.writeText(link).then(()=>toast("Ссылка скопирована"));
+};
+$("bonusBtn").onclick=async()=>{
+ const user_id=Number($("targetId").value),amount=Number($("bonusAmount").value);
+ try{await api("/api/admin/bonus","POST",{user_id,amount});toast("Бонус начислен");loadAdmin()}
+ catch(e){toast(e.message)}
+};
+async function boot(){
+ try{
+  state=await api("/api/state");render();
+  const me=state.id;
+  // startapp link is read and validated server-side from Telegram initData.
+  const botName=window.GAME_BOT_USERNAME||"YOUR_BOT_USERNAME";
+  $("refLink").textContent="https://t.me/"+botName+"?startapp=ref_"+me;
+  await loadAdmin();
+ }catch(e){toast(e.message)}
+}
+boot();
+</script>
+</body>
+</html>
